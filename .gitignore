@@ -1,0 +1,15 @@
+# EchoNet-LVH arastirma kullanim sozlesmesi geregi veri ve veriden turetilen dosyalar paylasilmaz
+*.zip
+*.avi
+*.jpg
+*.png
+*.npy
+*.csv
+*.pt
+data/
+cache/
+ciktilar/
+__pycache__/
+*.log
+# Istisna: yalnizca hasta goruntusu ICERMEYEN ozet grafikler (docs/ altinda)
+!docs/*.png
