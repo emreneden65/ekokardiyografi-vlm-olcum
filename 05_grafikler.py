@@ -181,6 +181,8 @@ if modlar:
             plt.scatter(gec, sonuc[m][f"test_{tt}"]["ORTALAMA_MAE"], color=RENK[m], marker=mk, s=40,
                         label=f"{AD[m]}{' + TTA' if tt == 'tta' else ''}")
     plt.xscale("log")
+    plt.xticks([5, 10, 20, 50], ["5", "10", "20", "50"])
+    plt.gca().xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     plt.xlabel("Ölçüm başlığı gecikmesi (ms, GTX 1650)")
     plt.ylabel("Ortalama test MAE (mm)")
     plt.title("Hız - doğruluk dengesi")

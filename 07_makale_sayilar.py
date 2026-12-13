@@ -60,6 +60,7 @@ def yuzde(a, b):
 o = lambda mod, t: S[mod][f"test_{t}"]["ORTALAMA_MAE"]
 m["IyilesmeRegBin"] = yuzde(o("bin", "tek"), o("reg", "tek"))       # surekli vs kesikli
 m["IyilesmeUncReg"] = yuzde(o("reg", "tek"), o("unc", "tek"))       # belirsizlik katkisi
+m["KotulesmeUncReg"] = tr(100 * (o("unc", "tek") - o("reg", "tek")) / o("reg", "tek"), 1)
 m["IyilesmeTtaReg"] = yuzde(o("reg", "tek"), o("reg", "tta"))       # TTA katkisi (reg)
 m["IyilesmeToplam"] = yuzde(o("reg", "tek"), o("unc", "tta"))       # gelistirmenin toplami
 m["IyilesmeTtaBin"] = yuzde(o("bin", "tek"), o("bin", "tta"))
@@ -115,7 +116,7 @@ with open(f"{MAKALE}/tablo_karsilastirma.tex", "w", encoding="utf-8") as f:
 
 AD = {"bin": "Kesikli (token benzeri)", "reg": "Sürekli", "unc": "Sürekli + belirsizlik"}
 with open(f"{MAKALE}/tablo_ablation.tex", "w", encoding="utf-8") as f:
-    f.write("\\begin{tabular}{lcccccc}\n\\toprule\nYapılandırma & TTA & " + " & ".join(OLCUMLER) +
+    f.write("\\begin{tabular}{lccccccc}\n\\toprule\nYapılandırma & TTA & " + " & ".join(OLCUMLER) +
             " & Ortalama & Uç nokta\\\\\n\\midrule\n")
     for mod in ["bin", "reg", "unc"]:
         for t in ["tek", "tta"]:
