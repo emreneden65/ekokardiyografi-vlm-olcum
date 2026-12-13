@@ -88,6 +88,19 @@ def video_kare(video, kare_no):
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB) if ok else None
 
 
+def olc_arayuz(kaynak, img, video, kare_no, secilen, tta, cm_px):
+    """Olc dugmesi: Video sekmesi aciksa videonun secili karesini, degilse yuklenen goruntuyu olcer."""
+    if kaynak == "video":
+        if video is None:
+            raise gr.Error("Önce bir video yükleyin.")
+        img = video_kare(video, kare_no)
+    if img is None:
+        raise gr.Error("Önce bir görüntü yükleyin.")
+    if not secilen:
+        raise gr.Error("En az bir ölçüm seçin.")
+    return olc(img, secilen, tta, cm_px)
+
+
 def video_yuklendi(video):
     if video is None:
         return gr.update(), None
@@ -103,9 +116,10 @@ with gr.Blocks(title="Ekokardiyografi Olcum Asistani") as demo:
         "⚠️ Araştırma prototipidir; klinik kullanım için değildir.")
     with gr.Row():
         with gr.Column():
-            with gr.Tab("Görüntü"):
+            kaynak = gr.State("goruntu")
+            with gr.Tab("Görüntü") as sekme_goruntu:
                 giris = gr.Image(type="numpy", label="Ultrason karesi")
-            with gr.Tab("Video"):
+            with gr.Tab("Video") as sekme_video:
                 video = gr.Video(label="Ekokardiyografi videosu")
                 kare = gr.Slider(0, 1, step=1, label="Kare numarası")
             secim = gr.CheckboxGroup(OLCUMLER, value=["IVSd", "LVIDd", "LVPWd"], label="Ölçümler")
@@ -117,7 +131,9 @@ with gr.Blocks(title="Ekokardiyografi Olcum Asistani") as demo:
             tablo = gr.Dataframe(label="Ölçümler")
     video.change(video_yuklendi, video, [kare, giris])
     kare.release(video_kare, [video, kare], giris)
-    btn.click(olc, [giris, secim, tta, cmpx], [cikti, tablo])
+    sekme_goruntu.select(lambda: "goruntu", None, kaynak)
+    sekme_video.select(lambda: "video", None, kaynak)
+    btn.click(olc_arayuz, [kaynak, giris, video, kare, secim, tta, cmpx], [cikti, tablo])
     ornekler = sorted(os.listdir(f"{CIKTI}/ornekler")) if os.path.isdir(f"{CIKTI}/ornekler") else []
     if ornekler:
         gr.Examples([[f"{CIKTI}/ornekler/{o}"] for o in ornekler], inputs=giris)
