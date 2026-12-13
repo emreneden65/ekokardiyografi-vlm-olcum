@@ -6,7 +6,7 @@ Cikti (C:/echonet/data):
                                normalize koordinatlar (0-1), cm/piksel, gercek deger (cm)
 
 Kullanim:
-  C:/echonet/venv/Scripts/python.exe 02_veri_hazirla.py C:/Users/ilcie/Downloads/EchoNet-LVH.zip
+  python 02_veri_hazirla.py <EchoNet-LVH.zip yolu>
 """
 import os
 import sys
