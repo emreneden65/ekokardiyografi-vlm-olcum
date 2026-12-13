@@ -16,7 +16,68 @@ import pandas as pd
 
 from ortak import CIKTI, OLCUMLER, VERI, etiketler, metrikler
 
-G = f"{CIKTI}/grafikler"
+# DIL=en ortam degiskeniyle Ingilizce makale icin ayni grafikler Ingilizce etiketlerle uretilir
+EN = os.environ.get("DIL", "tr") == "en"
+G = f"{CIKTI}/grafikler_en" if EN else f"{CIKTI}/grafikler"
+CEVIRI = [  # (Turkce, Ingilizce) - uzun ifadeler once
+    ("Yeşil: uzman ölçümü, kırmızı: model tahmini", "Green: expert measurement, red: model prediction"),
+    ("Uzmana yönlendirilen örnek oranı (%)", "Fraction of samples referred to an expert (%)"),
+    ("Ölçüm başlığı gecikmesi (ms, GTX 1650)", "Measurement head latency (ms, GTX 1650)"),
+    ("Doğrulama hatasının epoch ile değişimi", "Validation error over epochs"),
+    ("Tahmin edilen belirsizlik σ (mm)", "Predicted uncertainty σ (mm)"),
+    ("Yöntem karşılaştırması (düşük daha iyi)", "Method comparison (lower is better)"),
+    ("Bölünmelere göre ölçüm sayısı", "Number of measurements per split"),
+    ("Ölçüm değerlerinin dağılımı", "Distribution of measurement values"),
+    ("Belirsizliğe göre reddet", "Reject by uncertainty"),
+    ("Gerçek mutlak hata (mm)", "True absolute error (mm)"),
+    ("Kalan örneklerde MAE (mm)", "MAE on retained samples (mm)"),
+    ("Ortalama test MAE (mm)", "Mean test MAE (mm)"),
+    ("Belirsizlik kalibrasyonu", "Uncertainty calibration"),
+    ("Doğrulama MAE (mm)", "Validation MAE (mm)"),
+    ("Hız - doğruluk dengesi", "Speed-accuracy trade-off"),
+    ("Sürekli + belirsizlik", "Continuous + uncertainty"),
+    ("Sürekli regresyon", "Continuous regression"),
+    ("+ Belirsizlik", "+ Uncertainty"),
+    ("Sürekli (temel)", "Continuous (baseline)"),
+    ("Kesikli (token)", "Discrete (token)"),
+    ("Makale HAD-VLM", "Paper HAD-VLM"),
+    ("Makale Vicuna", "Paper Vicuna"),
+    ("Ablation çalışması", "Ablation study"),
+    ("Rastgele reddet", "Reject randomly"),
+    ("İdeal (Gauss)", "Ideal (Gaussian)"),
+    ("Seçici tahmin", "Selective prediction"),
+    ("Ölçüm sayısı", "Number of measurements"),
+    ("Ölçüm (mm)", "Measurement (mm)"),
+    ("Gerçek (mm)", "Ground truth (mm)"),
+    ("Tahmin (mm)", "Prediction (mm)"),
+    ("Ortalama (mm)", "Mean (mm)"),
+    ("Fark (mm)", "Difference (mm)"),
+    ("Doğrulama", "Validation"),
+    ("Eğitim", "Training"),
+    ("Kayıp", "Loss"),
+    ("Sayı", "Count"),
+]
+
+
+def _cevir(y):
+    for a, b in CEVIRI:
+        y = y.replace(a, b)
+    return y
+
+
+def ingilizcele(fig):
+    fig.canvas.draw()
+    for ax in fig.axes:
+        xt = [t.get_text() for t in ax.get_xticklabels()]
+        if any(_cevir(y) != y for y in xt):
+            ax.set_xticks(ax.get_xticks())
+            ax.set_xticklabels([_cevir(y) for y in xt])
+    for t in fig.findobj(matplotlib.text.Text):
+        y = t.get_text()
+        for a, b in CEVIRI:
+            y = y.replace(a, b)
+        if y != t.get_text():
+            t.set_text(y)
 os.makedirs(G, exist_ok=True)
 plt.rcParams.update({"figure.dpi": 150, "font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
 RENK = {"bin": "#9a9a9a", "reg": "#3b7dd8", "unc": "#d8573b", "makale": "#2a9d5c"}
@@ -36,6 +97,8 @@ tahmin = {(m, t): pd.read_csv(f"{CIKTI}/{m}/tahmin_test_{t}.csv") for m in modla
 
 
 def kaydet(ad):
+    if EN:
+        ingilizcele(plt.gcf())
     plt.tight_layout()
     plt.savefig(f"{G}/{ad}.png", bbox_inches="tight")
     plt.close()

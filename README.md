@@ -79,7 +79,9 @@ python 05_grafikler.py                             # grafikler ve tablolar
 python 08_hiz.py                                   # hız ölçümü
 python 09_belirsizlik_analizi.py                   # belirsizlik ölçülerinin karşılaştırması
 python 10_kalibrasyon.py                           # prototip için belirsizlik kalibrasyonu (doğrulama kümesi)
-python 07_makale_sayilar.py                        # makale için LaTeX sayıları
+python 07_makale_sayilar.py                        # makale için LaTeX sayıları (Türkçe)
+DIL=en python 05_grafikler.py                      # İngilizce makale için grafikler
+DIL=en python 07_makale_sayilar.py                 # İngilizce makale için sayılar ve tablolar
 ```
 
 ## Prototip (Gradio)
